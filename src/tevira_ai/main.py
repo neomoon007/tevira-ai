@@ -2,7 +2,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-
 from sqlalchemy.exc import OperationalError
 
 from src.tevira_ai.db.database import create_engine, create_session, get_db_url
