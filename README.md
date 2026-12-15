@@ -75,6 +75,10 @@ Example of context restauration through `"/context/{project_id}"` endpoint:
 
 - `"/context/{project_id}"` - Restores context for the given project. It gathers info from notes and tasks regarding the project and returns them in a structured way. See Schemas for more info.
 
+- **Dockerized app:** The whole application is dockerized (db + app).
+
+- **CI Pipeline:** Github Actions to check that the docker images builds successfully. Triggered by push on main branch.
+
 - `"/capture/text"` - Parses input from user and suggests actions based on the input. 
 
     > Current valid input: `X before Y. Next, Z` Where X is the task, Y is the due date - has natural language support for dates - and Z is the next action. 
@@ -187,7 +191,6 @@ docker compose down
 
 ## 🛣 Next Steps
 I am actively developing Tevira-AI and in the near future it will have more capabilities, some of them may be found below:
-- **Dockerize the app:** So far only the database is running on docker, next step is to dockerize the whole application in a Dockerfile.
 - **Deployment:** I plan on deploying my project soon using a docker image in a VPS (Virtual Private Server).
 - **Security and Login:** I plan to use OAuth in the future for login and security.
 - **Authentication** I will create a authentication layer to separate each users' data.
