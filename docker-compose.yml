@@ -12,7 +12,7 @@ services:
     env_file:
       - .env
     healthcheck:
-      test: ["CMD", "python", "-c", "\"from urllib.request import urlopen; print(urlopen('http://127.0.0.1:8000/health'))\""]
+      test: [ "CMD", "python", "-c", "from urllib.request import urlopen; import sys; check = urlopen(url='http://127.0.0.1:8000/health', timeout=3); print(check.status)" ]
       interval: 1s
       timeout: 5s
       retries: 3
@@ -41,7 +41,6 @@ services:
     networks:
       - tevira_net
 
-
   postgres:
     image: postgres:18
     container_name: ${CONTAINER_NAME}
@@ -54,7 +53,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 3s
       timeout: 3s
       retries: 5
