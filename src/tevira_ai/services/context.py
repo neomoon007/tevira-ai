@@ -19,7 +19,7 @@ async def restore_context(
     matching_notes = await get_notes_by_project(owner_id, db, project_id)
 
     # find all tasks that belong to that project_id && status == "open"
-    open_tasks = await get_tasks_by_project(owner_id, db, project_id)
+    open_tasks = await get_tasks_by_project(owner_id, db, project_id, status="open")
 
     # output recommended next action (latest note next actions OR open tasks)
     latest_note = max(matching_notes, key=attrgetter("updated_at"), default=None)

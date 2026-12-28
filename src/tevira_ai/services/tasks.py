@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,11 +11,14 @@ from src.tevira_ai.services.projects import get_project
 
 
 async def get_tasks_by_project(
-    owner_id: UUID, db: AsyncSession, project_id: UUID
+    owner_id: UUID,
+    db: AsyncSession,
+    project_id: UUID,
+    status: Literal["open", "done"] | None = None,
 ) -> list[TaskRead]:
     repository = TaskRepository(db)
 
-    tasks_from_db = await repository.get_by_project(owner_id, project_id)
+    tasks_from_db = await repository.get_by_project(owner_id, project_id, status)
 
     return [TaskRead.model_validate(task) for task in tasks_from_db]
 

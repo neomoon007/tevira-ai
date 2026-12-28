@@ -46,7 +46,7 @@ async def test_restore_context_returns_task_when_missing_next_actions(
     as_owner_a: uuid.UUID,
 ):
     project_id = str(test_project[1].id)
-    task_id = str(test_task[2].id)
+    task_id = str(test_task[3].id)
 
     response = await client.get(f"/context/{project_id}")
 

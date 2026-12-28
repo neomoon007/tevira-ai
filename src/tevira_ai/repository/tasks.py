@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import delete, select, update
@@ -26,10 +27,27 @@ class TaskRepository:
 
         return list(tasks_list.all())
 
-    async def get_by_project(self, owner_id: UUID, project_id: UUID) -> list[Task]:
-        tasks_list = await self.session.scalars(
-            select(Task).where(Task.owner_id == owner_id, Task.project_id == project_id)
-        )
+    async def get_by_project(
+        self,
+        owner_id: UUID,
+        project_id: UUID,
+        status: Literal["open", "done"] | None = None,
+    ) -> list[Task]:
+        if status:
+            tasks_list = await self.session.scalars(
+                select(Task).where(
+                    Task.owner_id == owner_id,
+                    Task.project_id == project_id,
+                    Task.status == status,
+                )
+            )
+        else:
+            tasks_list = await self.session.scalars(
+                select(Task).where(
+                    Task.owner_id == owner_id,
+                    Task.project_id == project_id,
+                )
+            )
 
         return list(tasks_list.all())
 

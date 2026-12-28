@@ -34,7 +34,7 @@ async def test_get_tasks_by_project_returns_only_open_tasks_project_1(
     project_id = test_project[0].id
     expected_num_of_tasks = 2
     response = await get_tasks_by_project(
-        owner_id=as_owner_a, db=db_session, project_id=project_id
+        owner_id=as_owner_a, db=db_session, project_id=project_id, status="open"
     )
 
     assert isinstance(response, list), "Response is not a list"
@@ -85,7 +85,7 @@ async def test_show_tasks_returns_all_tasks_when_no_query_parameter_is_passed(
     test_task: list[Task],
     as_owner_a: uuid.UUID,
 ):
-    expected_num_of_tasks = 3
+    expected_num_of_tasks = 4
     response = await client.get("/tasks")
     assert response.status_code == 200
 
@@ -102,7 +102,7 @@ async def test_show_tasks_with_project_id_returns_all_project_tasks(
     as_owner_a: uuid.UUID,
 ):
     project_id = str(test_project[0].id)
-    expected_num_of_tasks = 2
+    expected_num_of_tasks = 3
     query_parameters = {"project_id": project_id}
     response = await client.get("/tasks", params=query_parameters)
 

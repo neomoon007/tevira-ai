@@ -163,6 +163,13 @@ async def test_task(
         Task(
             owner_id=as_owner_a,
             title="test task 3",
+            project_id=test_project[0].id,
+            priority="high",
+            status="done",
+        ),
+        Task(
+            owner_id=as_owner_a,
+            title="test task 3",
             project_id=test_project[1].id,
             priority="low",
             status="open",
