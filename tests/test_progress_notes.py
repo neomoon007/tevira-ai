@@ -108,3 +108,41 @@ async def test_raises_404_for_creating_note_with_inaccessible_project(
     )
 
     assert response.status_code == 404
+
+
+async def test_update_note_with_non_existent_project_id_raises_404(
+    client: AsyncClient,
+    test_project: list[Project],
+    test_note: list[ProgressNote],
+    as_owner_a: UUID,
+):
+    note_id = str(test_note[0].id)
+
+    response = await client.patch(
+        f"/progress-notes/{note_id}",
+        json={
+            "current_state": "new current state",
+            "project_id": "00000000-0000-0000-0000-000000000002",
+        },
+    )
+    assert response.status_code == 404
+
+
+async def test_update_note_with_another_user_id_raises_404(
+    client: AsyncClient,
+    test_project: list[Project],
+    test_note: list[ProgressNote],
+    as_owner_a: UUID,
+):
+    note_id = str(test_note[0].id)
+    project_id = str(test_project[2].id)
+
+    response = await client.patch(
+        f"/progress-notes/{note_id}",
+        json={
+            "current_state": "new current state",
+            "project_id": project_id,
+        },
+    )
+
+    assert response.status_code == 404

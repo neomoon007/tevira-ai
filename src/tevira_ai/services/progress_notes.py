@@ -60,8 +60,10 @@ async def update_progress_note(
     note_id: UUID,
     updated_note: ProgressNoteUpdate,
 ) -> ProgressNoteRead:
-    update_data = updated_note.model_dump(exclude_unset=True)
+    if updated_note.project_id:
+        await get_project(owner_id, db, updated_note.project_id)
 
+    update_data = updated_note.model_dump(exclude_unset=True)
     repository = ProgressNoteRepository(db)
     note_from_db = await repository.update(owner_id, note_id, update_data)
 

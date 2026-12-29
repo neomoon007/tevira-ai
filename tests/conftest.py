@@ -12,6 +12,9 @@ from src.tevira_ai.db.models import ProgressNote, Project, Task
 from src.tevira_ai.dependencies import get_current_owner_id
 from src.tevira_ai.main import app
 
+OWNER_ID_A = UUID("00000000-0000-0000-0000-000000000002")
+OWNER_ID_B = UUID("00000000-0000-0000-0000-000000000020")
+
 alembic_config = Config("/app/alembic.ini")
 
 test_engine = create_async_engine(
@@ -22,7 +25,7 @@ test_engine = create_async_engine(
 
 @pytest_asyncio.fixture
 async def as_owner_a():
-    owner_id = UUID("00000000-0000-0000-0000-000000000002")
+    owner_id = OWNER_ID_A
 
     app.dependency_overrides[get_current_owner_id] = lambda: owner_id
     yield owner_id
@@ -31,7 +34,7 @@ async def as_owner_a():
 
 @pytest_asyncio.fixture
 async def as_owner_b():
-    owner_id = UUID("00000000-0000-0000-0000-000000000020")
+    owner_id = OWNER_ID_B
 
     app.dependency_overrides[get_current_owner_id] = lambda: owner_id
     yield owner_id
@@ -95,10 +98,11 @@ async def client(db_session: AsyncSession):
 
 # --- Data dependencies ---
 @pytest_asyncio.fixture
-async def test_project(db_session: AsyncSession, as_owner_a: UUID) -> list[Project]:
+async def test_project(db_session: AsyncSession) -> list[Project]:
     projects = [
-        Project(title="Test Project 1", owner_id=as_owner_a),
-        Project(title="Test Project 2", owner_id=as_owner_a),
+        Project(title="Test Project 1", owner_id=OWNER_ID_A),
+        Project(title="Test Project 2", owner_id=OWNER_ID_A),
+        Project(title="Test Project 1 for Owner B", owner_id=OWNER_ID_B),
     ]
 
     db_session.add_all(projects)
@@ -109,11 +113,12 @@ async def test_project(db_session: AsyncSession, as_owner_a: UUID) -> list[Proje
 
 @pytest_asyncio.fixture
 async def test_note(
-    db_session: AsyncSession, test_project: list[Project], as_owner_a: UUID
+    db_session: AsyncSession,
+    test_project: list[Project],
 ) -> list[ProgressNote]:
     notes = [
         ProgressNote(
-            owner_id=as_owner_a,
+            owner_id=OWNER_ID_A,
             project_id=test_project[0].id,
             current_state="test state",
             last_session="last session log",
@@ -124,8 +129,18 @@ async def test_note(
             confidence="medium",
         ),
         ProgressNote(
-            owner_id=as_owner_a,
+            owner_id=OWNER_ID_A,
             project_id=test_project[1].id,
+            current_state="test state",
+            last_session="last session log",
+            open_loops=["first open loop", "second open loop"],
+            important_context="this is important",
+            blockers=["bugs"],
+            confidence="medium",
+        ),
+        ProgressNote(
+            owner_id=OWNER_ID_B,
+            project_id=test_project[2].id,
             current_state="test state",
             last_session="last session log",
             open_loops=["first open loop", "second open loop"],
@@ -143,32 +158,32 @@ async def test_note(
 
 @pytest_asyncio.fixture
 async def test_task(
-    db_session: AsyncSession, test_project: list[Project], as_owner_a: UUID
+    db_session: AsyncSession, test_project: list[Project]
 ) -> list[Task]:
     tasks = [
         Task(
-            owner_id=as_owner_a,
+            owner_id=OWNER_ID_A,
             title="test task 1",
             project_id=test_project[0].id,
             priority="medium",
             status="open",
         ),
         Task(
-            owner_id=as_owner_a,
+            owner_id=OWNER_ID_A,
             title="test task 2",
             project_id=test_project[0].id,
             priority="high",
             status="open",
         ),
         Task(
-            owner_id=as_owner_a,
+            owner_id=OWNER_ID_A,
             title="test task 3",
             project_id=test_project[0].id,
             priority="high",
             status="done",
         ),
         Task(
-            owner_id=as_owner_a,
+            owner_id=OWNER_ID_A,
             title="test task 3",
             project_id=test_project[1].id,
             priority="low",
